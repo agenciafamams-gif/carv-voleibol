@@ -1,5 +1,30 @@
-const CACHE='carv-shell-v1.6.0';
+const CACHE='carv-shell-v1.7.0';
 const STATIC=['./','./index.html','./app.js','./manifest.webmanifest','./assets/logo.png','./assets/icon-192.png','./assets/icon-512.png','./apple-touch-icon.png'];
-self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(STATIC)));self.skipWaiting()});
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('carv-shell-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||u.origin!==self.location.origin||u.pathname.endsWith('config.js'))return;if(!STATIC.some(p=>new URL(p,self.location.href).pathname===u.pathname))return;e.respondWith(fetch(e.request).then(r=>{if(r.ok){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy))}return r}).catch(()=>caches.match(e.request).then(r=>r||caches.match('./index.html'))))});
+const urls=STATIC.map(p=>new URL(p,self.location.href).href);
+self.addEventListener('install',e=>{e.waitUntil((async()=>{
+  const c=await caches.open(CACHE);
+  await Promise.allSettled(urls.map(async url=>{
+    const r=await fetch(url,{cache:'reload'});if(r.ok)await c.put(url,r);
+  }));
+  await self.skipWaiting();
+})());});
+self.addEventListener('activate',e=>e.waitUntil((async()=>{
+  await Promise.all((await caches.keys()).filter(k=>k.startsWith('carv-shell-')&&k!==CACHE).map(k=>caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch',e=>{
+  const u=new URL(e.request.url);
+  if(e.request.method!=='GET'||u.origin!==location.origin)return;
+  const key=urls.find(url=>new URL(url).pathname===u.pathname);
+  if(!key)return;
+  e.respondWith((async()=>{
+    const c=await caches.open(CACHE);
+    try{
+      const r=await fetch(e.request,{cache:'no-cache'});
+      if(r.ok)await c.put(key,r.clone());
+      return r;
+    }catch{
+      return (await c.match(key))||Response.error();
+    }
+  })());
+});
