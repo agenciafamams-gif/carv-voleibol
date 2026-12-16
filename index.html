@@ -67,7 +67,33 @@
   }
 }
 @media print{body::before{display:none!important}}
-</style><script src="config.js" defer></script><script src="app.js" defer></script></head><body>
+</style><script src="config.js" defer></script><script src="app.js" defer></script>
+<style id="carv-call-v18">
+.call-filter-grid{display:grid;grid-template-columns:repeat(4,minmax(140px,1fr));gap:14px}
+.call-filter-grid label{display:flex;flex-direction:column;gap:7px;font-size:12px;color:var(--muted)}
+.call-filter-grid input,.call-filter-grid select{width:100%;min-width:0}
+.call-filter-foot{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:14px}
+.call-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:18px 0}
+.call-stat{padding:16px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.call-stat span{color:var(--muted);font-size:12px}.call-stat strong{font-size:28px;font-weight:750}
+.call-stat:nth-child(1) strong{color:var(--green)}.call-stat:nth-child(2) strong{color:var(--red)}
+.call-stat:nth-child(3) strong,.call-stat:nth-child(4) strong{color:var(--orange2)}
+.call-training-list{display:grid;gap:10px}
+.call-training{display:flex;align-items:center;gap:14px;background:var(--panel2);padding:15px;flex-wrap:wrap;box-shadow:none}
+.call-training-main{flex:1;min-width:175px}.call-training-main h3{font-size:16px;margin:5px 0}.call-training-main p{margin:0;font-size:12px}
+.call-training-date{color:var(--orange2);font-size:12px;font-weight:650}
+.call-training-meta{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:90px}
+.call-training-buttons{display:flex;flex-wrap:wrap;gap:7px}
+.call-live{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0}.call-live span{background:var(--panel2);border:1px solid var(--line);padding:7px 10px;border-radius:7px;font-size:12px}.call-live b{color:var(--orange2)}
+.call-tools{margin:10px 0}.call-student{border-bottom:1px solid var(--line);padding:11px 0;display:grid;gap:9px}
+.call-student-main{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.call-student-main .person{min-width:0}.call-status{min-width:130px;width:140px;max-width:46%}
+.call-status[data-status=presente]{border-color:#479872;color:#9bf1c6}.call-status[data-status=falta]{border-color:#a85a5a;color:#ff9f9f}
+.call-status[data-status=justificada],.call-status[data-status=atraso]{border-color:#b77735;color:#ffd19d}
+.call-note{width:100%;min-width:0}.call-rate-rule{margin:12px 0}
+@media(max-width:1000px){.call-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.call-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:540px){.call-training{align-items:flex-start}.call-training-buttons{width:100%}.call-training-buttons .primary{flex:1}.call-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.call-stat{padding:12px}.call-stat strong{font-size:23px}.call-student-main{gap:6px}.call-status{min-width:110px;width:120px;max-width:49%}.call-note{font-size:14px}.call-filter-grid{gap:10px}.call-filter-foot .secondary{width:100%}}
+</style></head><body>
 <div id="login" class="login login-centered">
   <div class="login-panel cinema-panel">
     <form id="loginForm" class="login-box cinema-form" aria-label="Acesso ao sistema CARV Voleibol">
@@ -91,7 +117,7 @@
     </form>
   </div>
 </div>
-<div id="shell" class="shell hidden"><aside id="sidebar"><a class="brand" href="#dashboard"><img src="assets/logo.png" alt="CARV Voleibol"><span>GESTÃO ESPORTIVA</span></a><nav id="nav"></nav><div class="sidebar-bottom"><p class="small muted" id="version">CARV VOLEIBOL · V1.7</p><button class="logout" id="logoutButton">Sair da conta</button></div></aside><div id="backdrop" class="hidden"></div><main class="workspace"><header class="topbar"><button id="menuButton" class="square mobile-only" aria-label="Abrir menu">☰</button><div><div id="breadcrumb">CARV / Gestão esportiva</div><h2 id="pageTitle">Visão geral</h2></div><div class="top-actions"><span class="sync" id="syncState"><span></span> Demonstração</span><button id="refreshButton" class="square" title="Atualizar dados" aria-label="Atualizar dados">↻</button><div class="user"><div id="avatar" class="avatar">CV</div><div><b id="userName">CARV</b><small id="userRole">Administrador</small></div></div></div></header><div id="demoBanner" class="banner hidden">Modo demonstração — dados fictícios, alterações temporárias. Não utilize informações reais.</div><section id="content" aria-live="polite"></section></main></div>
+<div id="shell" class="shell hidden"><aside id="sidebar"><a class="brand" href="#dashboard"><img src="assets/logo.png" alt="CARV Voleibol"><span>GESTÃO ESPORTIVA</span></a><nav id="nav"></nav><div class="sidebar-bottom"><p class="small muted" id="version">CARV VOLEIBOL · V1.8</p><button class="logout" id="logoutButton">Sair da conta</button></div></aside><div id="backdrop" class="hidden"></div><main class="workspace"><header class="topbar"><button id="menuButton" class="square mobile-only" aria-label="Abrir menu">☰</button><div><div id="breadcrumb">CARV / Gestão esportiva</div><h2 id="pageTitle">Visão geral</h2></div><div class="top-actions"><span class="sync" id="syncState"><span></span> Demonstração</span><button id="refreshButton" class="square" title="Atualizar dados" aria-label="Atualizar dados">↻</button><div class="user"><div id="avatar" class="avatar">CV</div><div><b id="userName">CARV</b><small id="userRole">Administrador</small></div></div></div></header><div id="demoBanner" class="banner hidden">Modo demonstração — dados fictícios, alterações temporárias. Não utilize informações reais.</div><section id="content" aria-live="polite"></section></main></div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><div class="modal-head"><h2 id="modalTitle"></h2><button class="square" id="closeModal" aria-label="Fechar">×</button></div><div id="modalContent"></div></div></div><div id="toast" role="status" class="toast hidden"></div>
 <div id="printArea"></div><script>
 (function(){
