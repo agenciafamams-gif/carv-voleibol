@@ -1,4 +1,4 @@
-const CACHE='carv-shell-v1.9.0';
+const CACHE='carv-shell-v2.0.0';
 const STATIC=['./','./index.html','./app.js','./manifest.webmanifest','./assets/logo.png','./assets/icon-192.png','./assets/icon-512.png','./apple-touch-icon.png'];
 const urls=STATIC.map(p=>new URL(p,self.location.href).href);
 self.addEventListener('install',e=>{e.waitUntil((async()=>{

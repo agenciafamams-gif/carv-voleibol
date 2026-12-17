@@ -99,9 +99,9 @@
     <form id="loginForm" class="login-box cinema-form" aria-label="Acesso ao sistema CARV Voleibol">
       <img class="cinema-logo" src="assets/logo.png" alt="CARV Voleibol">
       <label class="cinema-field">
-        <span class="sr-only">E-mail</span>
+        <span class="sr-only">Usuário ou e-mail</span>
         <span class="field-symbol envelope-symbol" aria-hidden="true"></span>
-        <input id="email" type="email" autocomplete="username" required placeholder="E-mail">
+        <input id="email" type="text" autocapitalize="none" spellcheck="false" autocomplete="username" required placeholder="Usuário ou e-mail">
       </label>
       <div class="cinema-field password-field">
         <label class="sr-only" for="password">Senha</label>
@@ -117,7 +117,7 @@
     </form>
   </div>
 </div>
-<div id="shell" class="shell hidden"><aside id="sidebar"><a class="brand" href="#dashboard"><img src="assets/logo.png" alt="CARV Voleibol"><span>GESTÃO ESPORTIVA</span></a><nav id="nav"></nav><div class="sidebar-bottom"><p class="small muted" id="version">CARV VOLEIBOL · V1.9</p><button class="logout" id="logoutButton">Sair da conta</button></div></aside><div id="backdrop" class="hidden"></div><main class="workspace"><header class="topbar"><button id="menuButton" class="square mobile-only" aria-label="Abrir menu">☰</button><div><div id="breadcrumb">CARV / Gestão esportiva</div><h2 id="pageTitle">Visão geral</h2></div><div class="top-actions"><span class="sync" id="syncState"><span></span> Demonstração</span><button id="refreshButton" class="square" title="Atualizar dados" aria-label="Atualizar dados">↻</button><div class="user"><div id="avatar" class="avatar">CV</div><div><b id="userName">CARV</b><small id="userRole">Administrador</small></div></div></div></header><div id="demoBanner" class="banner hidden">Modo demonstração — dados fictícios, alterações temporárias. Não utilize informações reais.</div><section id="content" aria-live="polite"></section></main></div>
+<div id="shell" class="shell hidden"><aside id="sidebar"><a class="brand" href="#dashboard"><img src="assets/logo.png" alt="CARV Voleibol"><span>GESTÃO ESPORTIVA</span></a><nav id="nav"></nav><div class="sidebar-bottom"><p class="small muted" id="version">CARV VOLEIBOL · V2.0</p><button class="secondary hidden" id="changePasswordButton" type="button">Alterar minha senha</button><button class="logout" id="logoutButton">Sair da conta</button></div></aside><div id="backdrop" class="hidden"></div><main class="workspace"><header class="topbar"><button id="menuButton" class="square mobile-only" aria-label="Abrir menu">☰</button><div><div id="breadcrumb">CARV / Gestão esportiva</div><h2 id="pageTitle">Visão geral</h2></div><div class="top-actions"><span class="sync" id="syncState"><span></span> Demonstração</span><button id="refreshButton" class="square" title="Atualizar dados" aria-label="Atualizar dados">↻</button><div class="user"><div id="avatar" class="avatar">CV</div><div><b id="userName">CARV</b><small id="userRole">Administrador</small></div></div></div></header><div id="demoBanner" class="banner hidden">Modo demonstração — dados fictícios, alterações temporárias. Não utilize informações reais.</div><section id="content" aria-live="polite"></section></main></div>
 <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-box"><div class="modal-head"><h2 id="modalTitle"></h2><button class="square" id="closeModal" aria-label="Fechar">×</button></div><div id="modalContent"></div></div></div><div id="toast" role="status" class="toast hidden"></div>
 <div id="printArea"></div><script>
 (function(){

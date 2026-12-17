@@ -97,8 +97,45 @@ function demoData(){const t1='t1',t2='t2',t3='t3';const month=today().slice(0,7)
  announcements:[{id:'n1',title:'Calendário de treinos',message:'Confira a programação das próximas atividades na área de treinos.',team_id:null,date:today()}],audit:[],guardians:[]}}
 const navItems=[['dashboard','▦','Visão geral','all'],['athletes','♙','Atletas','staff'],['teams','▥','Turmas','staff'],['finance','$','Financeiro','admin'],['trainings','▤','Treinos e frequência','all'],['calls','✓','Lista de chamada','staff'],['evaluations','◉','Avaliações','staff'],['announcements','✉','Comunicados','all'],['portal','▣','Área do atleta','guardian'],['reports','▧','Relatórios','admin'],['access','⚿','Acessos','admin']];
 function buildNav(){const visible=navItems.filter(x=>x[3]==='all'||x[3]==='admin'&&admin()||x[3]==='staff'&&staff()||x[3]==='guardian'&&profile.role==='guardian');$('nav').innerHTML='<div class="nav-group">PLATAFORMA</div>'+visible.map(x=>'<a href="#'+x[0]+'" class="nav-link" data-route="'+x[0]+'"><span class="glyph">'+x[1]+'</span>'+x[2]+'</a>').join('');$('userName').textContent=profile.name;$('userRole').textContent=roleLabel(profile.role);$('avatar').textContent=initials(profile.name)}
-function enter(){Object.assign(callFilter,{month:today().slice(0,7),date:'',team:'',coach:''});generation++;$('login').classList.add('hidden');$('shell').classList.remove('hidden');$('demoBanner').classList.toggle('hidden',!demo);buildNav();setSync(demo?'Demonstração':'Conectando',demo);query='';filter='';go(profile.role==='guardian'?'portal':'dashboard');if(!demo){refresh(true);clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)refresh()},Math.max(10000,cfg.REFRESH_INTERVAL_MS||15000))}}
-async function login(e){e.preventDefault();$('loginMessage').textContent='';if(!wired){$('loginMessage').textContent='Banco CARV ainda não configurado. Use a demonstração ou configure config.js.';return}$('loginButton').disabled=true;try{const res=await auth('token?grant_type=password',{email:$('email').value.trim(),password:$('password').value});session={...res,expires_at:Math.floor(Date.now()/1000)+(res.expires_in||3600)};persist=$('remember').checked;const p=(await rest('profiles','GET','id=eq.'+session.user.id+'&select=*'))[0];if(!p?.active)throw Error('Sua conta não possui acesso autorizado à CARV.');profile=p;saveSession();demo=false;$('password').value='';enter()}catch(e){session=null;saveSession();$('loginMessage').textContent=e.message}finally{$('loginButton').disabled=false}}
+function enter(){$('changePasswordButton').classList.toggle('hidden',demo);Object.assign(callFilter,{month:today().slice(0,7),date:'',team:'',coach:''});generation++;$('login').classList.add('hidden');$('shell').classList.remove('hidden');$('demoBanner').classList.toggle('hidden',!demo);buildNav();setSync(demo?'Demonstração':'Conectando',demo);query='';filter='';go(profile.role==='guardian'?'portal':'dashboard');if(!demo){refresh(true);clearInterval(poll);poll=setInterval(()=>{if(!document.hidden)refresh()},Math.max(10000,cfg.REFRESH_INTERVAL_MS||15000))}}
+// Os nomes de usuário são aliases de autenticação; nenhuma senha é armazenada aqui.
+const ownerAliases=Object.freeze({
+  alessandre:'alessandre@carv.example.com',
+  eduardo:'eduardo@carv.example.com',
+  cleonir:'cleonir@carv.example.com'
+});
+function loginEmail(value){
+  const original=String(value||'').trim();
+  if(original.includes('@'))return original; // preserva o login existente por e-mail
+  const username=original.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+  if(!Object.prototype.hasOwnProperty.call(ownerAliases,username))throw Error('Usuário ou senha inválidos.');
+  return ownerAliases[username];
+}
+async function login(e){e.preventDefault();$('loginMessage').textContent='';if(!wired){$('loginMessage').textContent='Banco CARV ainda não configurado. Use a demonstração ou configure config.js.';return}$('loginButton').disabled=true;try{const res=await auth('token?grant_type=password',{email:loginEmail($('email').value),password:$('password').value});session={...res,expires_at:Math.floor(Date.now()/1000)+(res.expires_in||3600)};persist=$('remember').checked;const p=(await rest('profiles','GET','id=eq.'+session.user.id+'&select=*'))[0];if(!p?.active)throw Error('Sua conta não possui acesso autorizado à CARV.');profile=p;saveSession();demo=false;$('password').value='';enter()}catch(e){session=null;saveSession();$('loginMessage').textContent=e.message}finally{$('loginButton').disabled=false}}
+function changePassword(){
+  if(demo||!session||!profile)return;
+  openModal('Alterar minha senha','<form id="passwordChangeForm"><div class="form-body"><div class="form-grid"><label>Senha atual<input name="current" type="password" autocomplete="current-password" required></label><label>Nova senha<input name="next" type="password" autocomplete="new-password" required minlength="12" maxlength="72"></label><label>Confirme a nova senha<input name="confirm" type="password" autocomplete="new-password" required minlength="12" maxlength="72"></label></div><p class="muted">Escolha uma senha exclusiva de pelo menos 12 caracteres.</p><div id="passwordChangeError" class="feedback" aria-live="polite"></div></div><div class="form-footer"><button type="button" class="secondary" data-act="close">Cancelar</button><button type="submit" class="primary">Alterar senha</button></div></form>');
+  const form=$('passwordChangeForm');
+  form.addEventListener('submit',async e=>{
+    e.preventDefault();
+    const submit=form.querySelector('[type=submit]'),msg=$('passwordChangeError'),values=Object.fromEntries(new FormData(form)),g=generation;
+    msg.textContent='';
+    if(values.next!==values.confirm){msg.textContent='As novas senhas não conferem.';return}
+    if(values.next.length<12||new TextEncoder().encode(values.next).length>72||values.current===values.next){msg.textContent='Escolha uma senha diferente, entre 12 e 72 bytes.';return}
+    if(!session?.user?.email){msg.textContent='Não foi possível identificar sua conta.';return}
+    const email=session.user.email,uid=session.user.id;
+    submit.disabled=true;
+    try{
+      let fresh;
+      try{fresh=await auth('token?grant_type=password',{email,password:values.current})}catch{throw Error('Não foi possível confirmar a senha atual. Confira e tente novamente.')}
+      if(g!==generation||fresh.user?.id!==uid||!fresh.access_token)throw Error('Sessão alterada. Entre novamente.');
+      const r=await fetch(base+'/auth/v1/user',{method:'PUT',headers:{apikey:key,Authorization:'Bearer '+fresh.access_token,'Content-Type':'application/json'},body:JSON.stringify({password:values.next})});
+      if(!r.ok){const response=await r.json().catch(()=>({}));throw Error(response.msg||response.message||'O banco não confirmou a alteração da senha.')}
+      if(g===generation){closeModal();exit(false);$('loginMessage').textContent='Senha alterada com sucesso. Entre com a nova senha.'}
+    }catch(err){if(g===generation&&document.contains(msg))msg.textContent=err.message}
+    finally{form.reset();submit.disabled=false}
+  });
+}
 function exit(revoke=true){const token=session?.access_token,g=generation++;clearInterval(poll);session=null;profile=null;demo=false;data=Object.fromEntries(tables.map(x=>[x,[]]));saveSession();if(revoke&&token&&wired)auth('logout',{},token).catch(()=>{});$('shell').classList.add('hidden');$('login').classList.remove('hidden');$('loginMessage').textContent='';$('modal').classList.add('hidden');$('modalContent').innerHTML='';document.body.style.overflow='';$('content').innerHTML='';$('printArea').innerHTML='';$('password').value='';location.hash=''}
 function go(next){if(!profile)return;const allowed=[...$('nav').querySelectorAll('[data-route]')].map(x=>x.dataset.route);if(!allowed.includes(next))next=allowed[0];route=next;query='';filter='';if(location.hash!=='#'+next)history.replaceState(null,'','#'+next);document.querySelectorAll('.nav-link').forEach(n=>n.classList.toggle('active',n.dataset.route===next));$('pageTitle').textContent=navItems.find(x=>x[0]===next)?.[2]||'CARV';$('sidebar').classList.remove('open');$('backdrop').classList.add('hidden');render()}
 const empty=(msg='Nenhum registro encontrado.')=>'<div class="empty">'+esc(msg)+'</div>';
@@ -249,7 +286,7 @@ document.addEventListener('change',e=>{if(e.target.id==='filterBox'){filter=e.ta
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('modal').classList.contains('hidden'))closeModal();else {$('sidebar').classList.remove('open');$('backdrop').classList.add('hidden')}}});
 $('loginForm').addEventListener('submit',login);
 $('demoButton').addEventListener('click',()=>{demo=true;session=null;saveSession();data=demoData();profile=data.profiles[0];enter()});
-$('logoutButton').addEventListener('click',()=>exit());$('closeModal').addEventListener('click',closeModal);$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});$('refreshButton').addEventListener('click',()=>refresh(true));$('menuButton').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('backdrop').classList.toggle('hidden')});$('backdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('backdrop').classList.add('hidden')});
+$('changePasswordButton').addEventListener('click',changePassword);$('logoutButton').addEventListener('click',()=>exit());$('closeModal').addEventListener('click',closeModal);$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});$('refreshButton').addEventListener('click',()=>refresh(true));$('menuButton').addEventListener('click',()=>{$('sidebar').classList.toggle('open');$('backdrop').classList.toggle('hidden')});$('backdrop').addEventListener('click',()=>{$('sidebar').classList.remove('open');$('backdrop').classList.add('hidden')});
 window.addEventListener('hashchange',()=>{if(profile)go(location.hash.slice(1))});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&profile&&!demo)refresh()});
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
